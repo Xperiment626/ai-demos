@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy SOAP to MCP demo · Iñaki Manosalvas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Iñaki Manosalvas · AI demos</a>
+  <nav>
+    <a href="kb.html">KB gap loop</a>
+    <a href="seo.html">SEO ops agent</a>
+    <a href="invoice.html">Invoice checks</a>
+    <a class="on" href="mcp.html">Legacy SOAP → MCP</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>Legacy SOAP → MCP server (C# / .NET 8)</h1>
+  <p class="lead">Many companies run their business on old SOAP/ASMX services. This server reads the WSDL and exposes every operation as a Model Context Protocol tool, so an AI agent can use the legacy system safely: arguments are validated before any SOAP call, write operations return a preview and need an explicit <code>confirm=true</code>, and every call lands in an audit log.</p>
+  <p class="note">Recorded from the real server (no dependencies, .NET 8) talking JSON-RPC over stdio to a mock gym-management SOAP API. Pick a scenario to see the exact messages. <a href="https://github.com/Xperiment626/legacy-soap-mcp">Code on GitHub</a></p>
+
+  <div class="grid" style="grid-template-columns: 260px 1fr; align-items:start" id="layout">
+    <div class="list-btns" id="scenarios"></div>
+    <div>
+      <div class="panel" style="margin-bottom:12px"><h3 id="sTitle"></h3><p class="muted" id="sNote" style="margin:0"></p></div>
+      <div id="exchanges"></div>
+    </div>
+  </div>
+
+  <h2>Audit log</h2>
+  <div class="panel"><table id="audit"></table></div>
+
+  <h2>API docs generated from the WSDL</h2>
+  <div class="panel" id="docs"></div>
+
+  <footer>Iñaki Manosalvas · <a href="https://github.com/Xperiment626">github.com/Xperiment626</a></footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+if (matchMedia("(max-width: 820px)").matches) $("layout").style.gridTemplateColumns = "1fr";
+
+// Tool results carry their payload as JSON text; show it parsed so it's readable.
+function pretty(msg) {
+  const m = JSON.parse(JSON.stringify(msg));
+  for (const c of m?.result?.content ?? []) {
+    if (c.type === "text") { try { c.text = JSON.parse(c.text); } catch {} }
+  }
+  return JSON.stringify(m, null, 2);
+}
+
+function mdTable(md) {
+  // Small renderer for the generated docs: headings, paragraphs and pipe tables.
+  const lines = md.split("\n");
+  let html = "", i = 0;
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      const cells = (r) => r.split("|").slice(1, -1).map((c) => c.trim());
+      html += "<table><tr>" + cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join("") + "</tr>" +
+        rows.slice(2).map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+      continue;
+    }
+    if (l.startsWith("#")) html += `<h3 style="margin-top:14px">${inline(l.replace(/^#+\s*/, ""))}</h3>`;
+    else if (l.trim()) html += `<p>${inline(l)}</p>`;
+    i++;
+  }
+  return html;
+}
+
+fetch("data/mcp.json").then((r) => r.json()).then((D) => {
+  const show = (k) => {
+    const s = D.scenarios[k];
+    document.querySelectorAll("#scenarios button").forEach((b, j) => b.classList.toggle("on", j === k));
+    $("sTitle").textContent = s.title;
+    $("sNote").textContent = s.note;
+    $("exchanges").innerHTML = s.exchanges.map((x) => {
+      const isErr = x.response?.error || x.response?.result?.isError;
+      const name = x.request.method === "tools/call" ? `tools/call → ${x.request.params.name}` : x.request.method;
+      return `<div class="msg"><div class="hd">client → server · ${esc(name)}</div><pre>${esc(JSON.stringify(x.request, null, 2))}</pre></div>
+        <div class="msg res ${isErr ? "error" : ""}"><div class="hd">server → client${isErr ? " · error returned to the model" : ""}</div><pre>${esc(pretty(x.response))}</pre></div>`;
+    }).join("");
+  };
+  $("scenarios").innerHTML = D.scenarios.map((s, k) => `<button data-k="${k}">${esc(s.title)}</button>`).join("");
+  $("scenarios").onclick = (e) => { const b = e.target.closest("button"); if (b) show(Number(b.dataset.k)); };
+  show(0);
+
+  $("audit").innerHTML = `<tr><th>Time (UTC)</th><th>Tool</th><th>Kind</th><th>Confirmed</th><th>Outcome</th><th>ms</th></tr>` +
+    D.audit.map((a) => `<tr><td class="muted">${esc(a.ts.slice(11, 19))}</td><td><code>${esc(a.tool)}</code></td><td>${a.write ? '<span class="tag warn">write</span>' : '<span class="tag gray">read</span>'}</td><td>${a.write ? (a.confirmed ? "yes" : "no") : ""}</td><td>${esc(a.outcome)}</td><td>${a.ms}</td></tr>`).join("");
+  $("docs").innerHTML = mdTable(D.api_docs);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+{
+ "recorded_at": "2026-12-03",
+ "scenarios": [
+  {
+   "title": "Connect and list tools",
+   "note": "The client connects and asks what it can do. Every tool was generated from the WSDL; write operations get a confirm flag and destructiveHint.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+       "protocolVersion": "2025-06-18",
+       "capabilities": {},
+       "clientInfo": {
+        "name": "demo",
+        "version": "1"
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "protocolVersion": "2025-06-18",
+       "capabilities": {
+        "tools": {
+         "listChanged": false
+        }
+       },
+       "serverInfo": {
+        "name": "legacy-soap-mcp",
+        "version": "0.1.0"
+       },
+       "instructions": "Tools for the 'GymService' SOAP API. Read tools are safe to call. Tools that change data return a preview first; ask the user to confirm before calling them again with confirm=true."
+      }
+     }
+    },
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list"
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+       "tools": [
+        {
+         "name": "book_class",
+         "description": "Calls the legacy SOAP operation BookClass. This CHANGES data. First call it without confirm to get a preview, ask the user, and only then call again with confirm=true.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "memberId": {
+            "type": "integer"
+           },
+           "classId": {
+            "type": "integer"
+           },
+           "confirm": {
+            "type": "boolean",
+            "description": "Set to true only after the user has explicitly confirmed this exact change."
+           }
+          },
+          "required": [
+           "memberId",
+           "classId"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "cancel_booking",
+         "description": "Calls the legacy SOAP operation CancelBooking. This CHANGES data. First call it without confirm to get a preview, ask the user, and only then call again with confirm=true.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "bookingId": {
+            "type": "integer"
+           },
+           "confirm": {
+            "type": "boolean",
+            "description": "Set to true only after the user has explicitly confirmed this exact change."
+           }
+          },
+          "required": [
+           "bookingId"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "get_invoices",
+         "description": "A member's invoices. Set onlyUnpaid=true to list what they still owe.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "memberId": {
+            "type": "integer"
+           },
+           "onlyUnpaid": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "memberId"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "get_member",
+         "description": "Get one member's profile (name, email, home club) by numeric member id. Use search_members first if you only have a name.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "memberId": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "memberId"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "get_membership_status",
+         "description": "Plan, status (Active/Expired) and expiry date for a member. Check this before booking.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "memberId": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "memberId"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "list_classes",
+         "description": "Classes scheduled on a date (YYYY-MM-DD) with coach, start time and spots left.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "date": {
+            "type": "string",
+            "format": "date",
+            "description": "YYYY-MM-DD"
+           }
+          },
+          "required": [
+           "date"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+         }
+        },
+        {
+         "name": "search_members",
+         "description": "Search members by name or email.",
+         "inputSchema": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "additionalProperties": false
+         },
+         "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Find a member",
+   "note": "\"Does Ana have an account?\" The SOAP XML response comes back as plain JSON.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+       "name": "search_members",
+       "arguments": {
+        "query": "ana"
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":[{\"Id\":101,\"FullName\":\"Ana Torres\",\"Email\":\"ana.torres@example.com\",\"HomeClub\":\"Quito Norte\"},{\"Id\":104,\"FullName\":\"Ana Luc\\u00EDa Ruiz\",\"Email\":\"alruiz@example.com\",\"HomeClub\":\"Cumbay\\u00E1\"}]}"
+        }
+       ],
+       "structuredContent": {
+        "result": [
+         {
+          "Id": 101,
+          "FullName": "Ana Torres",
+          "Email": "ana.torres@example.com",
+          "HomeClub": "Quito Norte"
+         },
+         {
+          "Id": 104,
+          "FullName": "Ana Luc\u00eda Ruiz",
+          "Email": "alruiz@example.com",
+          "HomeClub": "Cumbay\u00e1"
+         }
+        ]
+       },
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Check membership before booking",
+   "note": "Business data from the legacy system, typed (dates, strings).",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+       "name": "get_membership_status",
+       "arguments": {
+        "memberId": 101
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":{\"MemberId\":101,\"Plan\":\"Monthly\",\"Status\":\"Active\",\"ExpiresOn\":\"2026-12-23\"}}"
+        }
+       ],
+       "structuredContent": {
+        "result": {
+         "MemberId": 101,
+         "Plan": "Monthly",
+         "Status": "Active",
+         "ExpiresOn": "2026-12-23"
+        }
+       },
+       "isError": false
+      }
+     }
+    },
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+       "name": "get_membership_status",
+       "arguments": {
+        "memberId": 102
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":{\"MemberId\":102,\"Plan\":\"Annual\",\"Status\":\"Expired\",\"ExpiresOn\":\"2026-11-30\"}}"
+        }
+       ],
+       "structuredContent": {
+        "result": {
+         "MemberId": 102,
+         "Plan": "Annual",
+         "Status": "Expired",
+         "ExpiresOn": "2026-11-30"
+        }
+       },
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "See today's classes",
+   "note": "Spots left are live from the legacy service.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+       "name": "list_classes",
+       "arguments": {
+        "date": "2026-12-03"
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":[{\"Id\":901,\"Name\":\"Spinning\",\"Coach\":\"Diego\",\"StartsAt\":\"2026-12-03T07:00:00\",\"SpotsLeft\":20},{\"Id\":902,\"Name\":\"Yoga\",\"Coach\":\"Maite\",\"StartsAt\":\"2026-12-03T18:00:00\",\"SpotsLeft\":15},{\"Id\":903,\"Name\":\"CrossFit\",\"Coach\":\"Pablo\",\"StartsAt\":\"2026-12-03T19:00:00\",\"SpotsLeft\":1}]}"
+        }
+       ],
+       "structuredContent": {
+        "result": [
+         {
+          "Id": 901,
+          "Name": "Spinning",
+          "Coach": "Diego",
+          "StartsAt": "2026-12-03T07:00:00",
+          "SpotsLeft": 20
+         },
+         {
+          "Id": 902,
+          "Name": "Yoga",
+          "Coach": "Maite",
+          "StartsAt": "2026-12-03T18:00:00",
+          "SpotsLeft": 15
+         },
+         {
+          "Id": 903,
+          "Name": "CrossFit",
+          "Coach": "Pablo",
+          "StartsAt": "2026-12-03T19:00:00",
+          "SpotsLeft": 1
+         }
+        ]
+       },
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Book without confirmation",
+   "note": "The model tries to book directly. The server refuses and returns a preview, so the assistant must ask the user first. The SOAP service is never called.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+       "name": "book_class",
+       "arguments": {
+        "memberId": 101,
+        "classId": 903
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Not executed. BookClass would run with {\"memberId\":101,\"classId\":903}. Show this to the user and call again with confirm=true only if they agree."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Book after the user confirms",
+   "note": "Same call with confirm=true after the user said yes.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+       "name": "book_class",
+       "arguments": {
+        "memberId": 101,
+        "classId": 903,
+        "confirm": true
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":{\"BookingId\":5001,\"MemberId\":101,\"ClassId\":903,\"Status\":\"Confirmed\"}}"
+        }
+       ],
+       "structuredContent": {
+        "result": {
+         "BookingId": 5001,
+         "MemberId": 101,
+         "ClassId": 903,
+         "Status": "Confirmed"
+        }
+       },
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Business rule from the legacy system",
+   "note": "The class is now full. The SOAP fault becomes a readable tool error instead of crashing the session.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+       "name": "book_class",
+       "arguments": {
+        "memberId": 103,
+        "classId": 903,
+        "confirm": true
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "The service rejected the call: Class is full."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Bad arguments are caught before SOAP",
+   "note": "Wrong types and date formats are rejected with messages the model can fix.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+       "name": "get_member",
+       "arguments": {
+        "memberId": "ana"
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "'memberId': expected an integer."
+        }
+       ],
+       "isError": true
+      }
+     }
+    },
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+       "name": "list_classes",
+       "arguments": {
+        "date": "02/12/2026"
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "'date': expected a date as YYYY-MM-DD."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Unpaid invoices",
+   "note": "Decimals and booleans parsed from XML.",
+   "exchanges": [
+    {
+     "request": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+       "name": "get_invoices",
+       "arguments": {
+        "memberId": 101,
+        "onlyUnpaid": true
+       }
+      }
+     },
+     "response": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\"result\":[{\"Number\":\"INV-2026-0518\",\"Amount\":39.90,\"DueOn\":\"2026-12-08\",\"Paid\":false}]}"
+        }
+       ],
+       "structuredContent": {
+        "result": [
+         {
+          "Number": "INV-2026-0518",
+          "Amount": 39.9,
+          "DueOn": "2026-12-08",
+          "Paid": false
+         }
+        ]
+       },
+       "isError": false
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-03T00:24:57.1576343+00:00",
+   "tool": "search_members",
+   "write": false,
+   "confirmed": false,
+   "outcome": "ok",
+   "ms": 25
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1657859+00:00",
+   "tool": "get_membership_status",
+   "write": false,
+   "confirmed": false,
+   "outcome": "ok",
+   "ms": 5
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1671330+00:00",
+   "tool": "get_membership_status",
+   "write": false,
+   "confirmed": false,
+   "outcome": "ok",
+   "ms": 1
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1706766+00:00",
+   "tool": "list_classes",
+   "write": false,
+   "confirmed": false,
+   "outcome": "ok",
+   "ms": 3
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1710157+00:00",
+   "tool": "book_class",
+   "write": true,
+   "confirmed": false,
+   "outcome": "confirmation_required",
+   "ms": 0
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1746807+00:00",
+   "tool": "book_class",
+   "write": true,
+   "confirmed": true,
+   "outcome": "ok",
+   "ms": 2
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1817056+00:00",
+   "tool": "book_class",
+   "write": true,
+   "confirmed": true,
+   "outcome": "soap_fault",
+   "ms": 6
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1820462+00:00",
+   "tool": "get_member",
+   "write": false,
+   "confirmed": false,
+   "outcome": "invalid_args",
+   "ms": 0
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1822734+00:00",
+   "tool": "list_classes",
+   "write": false,
+   "confirmed": false,
+   "outcome": "invalid_args",
+   "ms": 0
+  },
+  {
+   "ts": "2026-12-03T00:24:57.1871020+00:00",
+   "tool": "get_invoices",
+   "write": false,
+   "confirmed": false,
+   "outcome": "ok",
+   "ms": 4
+  }
+ ],
+ "api_docs": "# GymService API reference\n\nGenerated from the WSDL by `legacy-soap-mcp --gen-docs`. Endpoint: `http://localhost:5080/GymService.asmx`. Namespace: `http://gymsoft.example/`.\n\n| Operation | MCP tool | Kind | Parameters |\n|---|---|---|---|\n| SearchMembers | `search_members` | read | `query`: string, `maxResults`: int (optional) |\n| GetMember | `get_member` | read | `memberId`: int |\n| GetMembershipStatus | `get_membership_status` | read | `memberId`: int |\n| ListClasses | `list_classes` | read | `date`: date |\n| BookClass | `book_class` | **write** (needs confirm) | `memberId`: int, `classId`: int |\n| CancelBooking | `cancel_booking` | **write** (needs confirm) | `bookingId`: int |\n| GetInvoices | `get_invoices` | read | `memberId`: int, `onlyUnpaid`: boolean (optional) |\n\n## SearchMembers\n\nSearch members by name or email.\n\nSOAPAction: `http://gymsoft.example/SearchMembers`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <SearchMembers xmlns=\"http://gymsoft.example/\">\n      <query>{query}</query>\n      <maxResults>{maxResults}</maxResults>\n    </SearchMembers>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## GetMember\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/GetMember`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetMember xmlns=\"http://gymsoft.example/\">\n      <memberId>{memberId}</memberId>\n    </GetMember>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## GetMembershipStatus\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/GetMembershipStatus`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetMembershipStatus xmlns=\"http://gymsoft.example/\">\n      <memberId>{memberId}</memberId>\n    </GetMembershipStatus>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## ListClasses\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/ListClasses`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <ListClasses xmlns=\"http://gymsoft.example/\">\n      <date>{date}</date>\n    </ListClasses>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## BookClass\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/BookClass`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <BookClass xmlns=\"http://gymsoft.example/\">\n      <memberId>{memberId}</memberId>\n      <classId>{classId}</classId>\n    </BookClass>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## CancelBooking\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/CancelBooking`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <CancelBooking xmlns=\"http://gymsoft.example/\">\n      <bookingId>{bookingId}</bookingId>\n    </CancelBooking>\n  </soap:Body>\n</soap:Envelope>\n```\n\n## GetInvoices\n\n_No documentation in the WSDL._\n\nSOAPAction: `http://gymsoft.example/GetInvoices`\n\n```xml\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetInvoices xmlns=\"http://gymsoft.example/\">\n      <memberId>{memberId}</memberId>\n      <onlyUnpaid>{onlyUnpaid}</onlyUnpaid>\n    </GetInvoices>\n  </soap:Body>\n</soap:Envelope>\n```\n\n"
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI engineering demos · Iñaki Manosalvas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Iñaki Manosalvas · AI demos</a>
+  <nav>
+    <a href="kb.html">KB gap loop</a>
+    <a href="seo.html">SEO ops agent</a>
+    <a href="invoice.html">Invoice checks</a>
+    <a href="mcp.html">Legacy SOAP → MCP</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>AI engineering demos</h1>
+  <p class="lead">Small projects that show how I build AI systems: tool calling, human review, grounding checks, evals and guardrails. Each page runs in your browser with the project's own logic and sample data.</p>
+  <p class="note">No API keys and no model calls on these pages. The KB and invoice demos run the real validation code in the browser with an offline stand-in for the model; the SEO and MCP demos replay data recorded from the real tools. Full code, tests and CI are on GitHub.</p>
+
+  <div class="grid cards">
+    <div class="panel card">
+      <h3>Customer-support agent (live)</h3>
+      <div class="tags"><span class="tag">Next.js</span><span class="tag">Claude API</span><span class="tag">tool calling</span><span class="tag">RAG</span></div>
+      <p class="muted">An e-commerce support agent with six tools, a guarded return flow, human handoff, traces per reply, unit tests and behavioral evals. Runs the real model with cost limits.</p>
+      <div class="links"><a href="https://shopmate-agent.vercel.app">Live demo</a><a href="https://github.com/Xperiment626/shopmate-agent">Code</a></div>
+    </div>
+
+    <div class="panel card">
+      <h3>Knowledge-base gap loop</h3>
+      <div class="tags"><span class="tag">TypeScript</span><span class="tag">evals</span><span class="tag">human review</span><span class="tag">PII redaction</span></div>
+      <p class="muted">Reads support conversations, finds questions the KB can't answer, drafts grounded articles, lets a named reviewer approve them and publishes only if the eval set doesn't regress.</p>
+      <div class="links"><a href="kb.html">Try it</a><a href="https://github.com/Xperiment626/kb-gap-loop">Code</a></div>
+    </div>
+
+    <div class="panel card">
+      <h3>SEO ops agent for WordPress</h3>
+      <div class="tags"><span class="tag">Python</span><span class="tag">WordPress REST</span><span class="tag">approval flow</span></div>
+      <p class="muted">Crawls a site, audits technical SEO, proposes fixes with validation, and publishes only approved changes through the WordPress REST API.</p>
+      <div class="links"><a href="seo.html">Try it</a><a href="https://github.com/Xperiment626/seo-ops-agent">Code</a></div>
+    </div>
+
+    <div class="panel card">
+      <h3>Invoice extraction with checks</h3>
+      <div class="tags"><span class="tag">Python</span><span class="tag">structured output</span><span class="tag">grounding</span><span class="tag">Batches</span></div>
+      <p class="muted">Extracts invoices into a strict schema, then checks the math and that key values appear in the document. Anything suspicious goes to review instead of the ERP.</p>
+      <div class="links"><a href="invoice.html">Try it</a><a href="https://github.com/Xperiment626/invoice-extractor">Code</a></div>
+    </div>
+
+    <div class="panel card">
+      <h3>Legacy SOAP → MCP server</h3>
+      <div class="tags"><span class="tag">C# / .NET 8</span><span class="tag">MCP</span><span class="tag">WSDL</span><span class="tag">confirm-before-write</span></div>
+      <p class="muted">Turns a legacy ASMX service into MCP tools generated from its WSDL, with argument validation, confirmation for writes and an audit log.</p>
+      <div class="links"><a href="mcp.html">Try it</a><a href="https://github.com/Xperiment626/legacy-soap-mcp">Code</a></div>
+    </div>
+  </div>
+
+  <footer>Iñaki Manosalvas · Quito, Ecuador (UTC-5) · <a href="https://github.com/Xperiment626">github.com/Xperiment626</a></footer>
+</main>
+</body>
+</html>

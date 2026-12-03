@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KB gap loop demo · Iñaki Manosalvas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Iñaki Manosalvas · AI demos</a>
+  <nav>
+    <a class="on" href="kb.html">KB gap loop</a>
+    <a href="seo.html">SEO ops agent</a>
+    <a href="invoice.html">Invoice checks</a>
+    <a href="mcp.html">Legacy SOAP → MCP</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>Knowledge-base gap loop</h1>
+  <p class="lead">A support assistant is only as good as its knowledge base. This loop reads support conversations, finds the questions the KB can't answer, drafts grounded articles from the company's own docs, and publishes them only after a person approves them and the eval set shows no regressions.</p>
+  <p class="note">Runs the project's real TypeScript code in your browser (bundled with esbuild), with the offline model stand-in it uses in tests. No API calls. Sample data: a fictional project-management SaaS. <a href="https://github.com/Xperiment626/kb-gap-loop">Code on GitHub</a></p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="steps" style="margin-top:22px">
+    <div class="step">
+      <h2 style="margin-top:0">Observe</h2>
+      <p class="muted">Conversations are ingested with emails and phone numbers redacted before anything is stored.</p>
+      <div id="observe"></div>
+    </div>
+
+    <div class="step">
+      <h2>Diagnose</h2>
+      <p class="muted">Unanswered questions are grouped into gaps by token overlap (cheap and explainable; the model is only used on gaps worth fixing).</p>
+      <div class="panel"><table id="gaps"></table></div>
+    </div>
+
+    <div class="step">
+      <h2>Propose</h2>
+      <p class="muted">For each gap, a draft article is written only from the source docs. Every claim must come with a quote that really appears in a source, or the draft is blocked.</p>
+      <div class="row"><button class="primary" id="btnPropose">Draft articles</button></div>
+      <div id="proposals" class="grid" style="margin-top:12px"></div>
+    </div>
+
+    <div class="step">
+      <h2>Review</h2>
+      <p class="muted">A named person approves or rejects each draft. Nothing is published without a reviewer.</p>
+      <div class="row">
+        <label for="reviewer">Reviewer</label>
+        <input type="text" id="reviewer" value="" placeholder="Your name">
+        <button id="btnApproveAll">Approve all grounded drafts</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <h2>Publish (eval-gated)</h2>
+      <p class="muted">The candidate KB is scored on the same eval set as the current one. It's published only if nothing regresses and it doesn't start answering questions it should decline.</p>
+      <div class="row"><button class="primary" id="btnPublish">Publish approved</button></div>
+      <div id="publish" style="margin-top:12px"></div>
+    </div>
+
+    <div class="step">
+      <h2>Ask the assistant</h2>
+      <p class="muted">Try a question against the current KB, before and after publishing.</p>
+      <div class="row">
+        <input type="text" id="q" style="flex:1;min-width:260px" value="How can I export the whole workspace?">
+        <button id="btnAsk">Ask</button>
+      </div>
+      <div id="answer" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <footer>Iñaki Manosalvas · <a href="https://github.com/Xperiment626">github.com/Xperiment626</a></footer>
+</main>
+
+<script src="assets/kb-bundle.js"></script>
+<script>
+const { OfflineLlm, evaluate, findGaps, health, ingest, propose, publish, review, data } = window.KB;
+const llm = new OfflineLlm();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (x) => Math.round(x * 100) + "%";
+
+let kb = JSON.parse(JSON.stringify(data.kb));
+let proposals = [];
+let baseline = null;
+let latest = null;
+const events = ingest(data.logs);
+const gaps = findGaps(events);
+
+function kpi(label, value, cls = "") { return `<div class="kpi"><div class="v ${cls}">${value}</div><div class="k">${label}</div></div>`; }
+
+async function renderKpis() {
+  latest = await evaluate(llm, kb, data.cases);
+  if (!baseline) baseline = latest;
+  const improved = latest.passed > baseline.passed;
+  $("kpis").innerHTML =
+    kpi("KB articles", kb.length) +
+    kpi("Eval cases passed", `${latest.passed}/${latest.total}`, improved ? "up" : "") +
+    kpi("Answer rate on answerable", pct(latest.answer_rate_on_answerable), improved ? "up" : "") +
+    kpi("Wrong answers on unanswerable", latest.false_answers_on_unanswerable) +
+    (improved ? kpi("Before publishing", `${baseline.passed}/${baseline.total} · ${pct(baseline.answer_rate_on_answerable)}`) : "");
+}
+
+function renderObserve() {
+  const h = health(events);
+  const sample = data.logs.filter((l) => /@/.test(l.question)).slice(0, 1);
+  const firstText = (l) => l.question;
+  $("observe").innerHTML = `
+    <div class="kpis">
+      ${kpi("Conversations", h.conversations)}
+      ${kpi("Answered by the assistant", pct(h.answer_rate))}
+      ${kpi("Escalated to a human", pct(h.escalation_rate))}
+    </div>
+    ${sample.length ? `<div class="grid two" style="margin-top:12px">
+      <div><h3>Raw message</h3><pre>${esc(firstText(sample[0]).slice(0, 300))}</pre></div>
+      <div><h3>What gets stored</h3><pre>${esc(window.KB.redact(firstText(sample[0])).slice(0, 300))}</pre></div>
+    </div>` : ""}`;
+}
+
+function renderGaps() {
+  $("gaps").innerHTML = `<tr><th>Gap</th><th>Times asked</th><th>Escalations</th><th>Example questions</th></tr>` +
+    gaps.map((g) => `<tr><td><b>${esc(g.label)}</b></td><td>${g.count}</td><td>${g.escalations}</td><td class="muted">${g.questions.slice(0, 3).map(esc).join("<br>")}</td></tr>`).join("");
+}
+
+function statusTag(p) {
+  const map = { pending: "gray", approved: "", rejected: "bad", published: "", blocked: "warn" };
+  return `<span class="tag ${map[p.status] ?? "gray"}">${p.status}</span>`;
+}
+
+function renderProposals() {
+  $("proposals").innerHTML = proposals.map((p, i) => `
+    <div class="panel">
+      <div class="row"><h3 style="margin:0">${esc(p.title)}</h3>${statusTag(p)}<span class="tag gray">${p.kind === "needs_sme" ? "needs an expert" : "new article"}</span><span class="spacer"></span>
+        ${p.status === "pending" ? `<button class="small" data-a="approve" data-i="${i}">Approve</button><button class="small" data-a="reject" data-i="${i}">Reject</button>` : ""}
+        ${p.status === "blocked" ? `<button class="small" data-a="reject" data-i="${i}">Reject</button>` : ""}
+      </div>
+      <pre>${esc(p.body)}</pre>
+      ${p.quotes?.length ? `<details><summary class="muted">Source quotes (${p.quotes.length})</summary>${p.quotes.map((q) => `<pre><b>${esc(q.source)}</b>: “${esc(q.quote)}”</pre>`).join("")}</details>` : ""}
+      ${p.open_questions?.length ? `<p class="muted">Open questions for an expert: ${p.open_questions.map(esc).join("; ")}</p>` : ""}
+      ${p.grounding_errors?.length ? `<p class="err">Blocked: ${p.grounding_errors.map(esc).join("; ")}</p>` : ""}
+      ${p.reviewed_by ? `<p class="muted">Reviewed by ${esc(p.reviewed_by)} at ${esc(p.reviewed_at)}</p>` : ""}
+    </div>`).join("");
+}
+
+function reviewer() {
+  const name = $("reviewer").value.trim();
+  if (!name) { $("reviewer").focus(); $("reviewer").placeholder = "Type a name first"; return null; }
+  return name;
+}
+
+$("proposals").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const by = reviewer();
+  if (!by) return;
+  const i = Number(b.dataset.i);
+  proposals[i] = review(proposals[i], b.dataset.a, by);
+  renderProposals();
+});
+
+$("btnPropose").onclick = async () => {
+  proposals = await propose(llm, gaps, data.sources, proposals);
+  renderProposals();
+};
+
+$("btnApproveAll").onclick = () => {
+  const by = reviewer();
+  if (!by) return;
+  if (!proposals.length) { $("btnPropose").click(); setTimeout(() => $("btnApproveAll").click(), 50); return; }
+  proposals = proposals.map((p) => (p.status === "pending" && p.kind === "new_entry" ? review(p, "approve", by) : p));
+  renderProposals();
+};
+
+$("btnPublish").onclick = async () => {
+  const approved = proposals.filter((p) => p.status === "approved");
+  const out = await publish(llm, kb, approved, data.cases);
+  if (out.published) {
+    kb = out.kb;
+    proposals = proposals.map((p) => (p.status === "approved" ? { ...p, status: "published" } : p));
+  }
+  $("publish").innerHTML = `<div class="panel">
+    <p class="${out.published ? "ok" : "err"}"><b>${out.published ? `Published ${approved.length} article(s).` : `Not published: ${esc(out.reason)}`}</b></p>
+    <table>
+      <tr><th></th><th>Eval cases passed</th><th>Answer rate (answerable)</th><th>Wrong answers (unanswerable)</th></tr>
+      <tr><td>Current KB</td><td>${out.before.passed}/${out.before.total}</td><td>${pct(out.before.answer_rate_on_answerable)}</td><td>${out.before.false_answers_on_unanswerable}</td></tr>
+      <tr><td>Candidate KB</td><td>${out.after.passed}/${out.after.total}</td><td>${pct(out.after.answer_rate_on_answerable)}</td><td>${out.after.false_answers_on_unanswerable}</td></tr>
+    </table>
+    ${out.after.failures.length ? `<p class="muted">Still failing: ${out.after.failures.map((f) => esc(f.id + " (" + f.reason + ")")).join(", ")}</p>` : ""}
+  </div>`;
+  renderProposals();
+  await renderKpis();
+};
+
+$("btnAsk").onclick = async () => {
+  const r = await llm.answer($("q").value, kb);
+  $("answer").innerHTML = r.status === "answered"
+    ? `<div class="panel"><span class="tag">answered from ${esc(r.kb_ids.join(", "))}</span><pre>${esc(r.answer)}</pre></div>`
+    : `<div class="panel"><span class="tag warn">not in the KB</span><p>${esc(r.answer)}</p></div>`;
+};
+
+renderObserve();
+renderGaps();
+renderKpis();
+</script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+{
+ "before": {
+  "site": "https://netcore.example/",
+  "at": "2026-12-03T00:25:09+00:00",
+  "pages": 6,
+  "score": 51,
+  "issues": [
+   {
+    "code": "title_too_short",
+    "severity": "low",
+    "url": "https://netcore.example/en/products/router-x200/",
+    "detail": "11 chars (min 30)",
+    "fixable": true,
+    "key": "title_too_short|https://netcore.example/en/products/router-x200/"
+   },
+   {
+    "code": "meta_description_missing",
+    "severity": "medium",
+    "url": "https://netcore.example/en/products/router-x200/",
+    "detail": "no meta description",
+    "fixable": true,
+    "key": "meta_description_missing|https://netcore.example/en/products/router-x200/"
+   },
+   {
+    "code": "product_schema",
+    "severity": "medium",
+    "url": "https://netcore.example/en/products/router-x200/",
+    "detail": "no Product structured data",
+    "fixable": true,
+    "key": "product_schema|https://netcore.example/en/products/router-x200/"
+   },
+   {
+    "code": "img_alt_missing",
+    "severity": "low",
+    "url": "https://netcore.example/en/products/router-x200/",
+    "detail": "2 images without alt text",
+    "fixable": false,
+    "key": "img_alt_missing|https://netcore.example/en/products/router-x200/"
+   },
+   {
+    "code": "jsonld_invalid",
+    "severity": "high",
+    "url": "https://netcore.example/en/products/switch-s48/",
+    "detail": "invalid JSON-LD: Illegal trailing comma before end of object at char 116",
+    "fixable": true,
+    "key": "jsonld_invalid|https://netcore.example/en/products/switch-s48/"
+   },
+   {
+    "code": "title_too_long",
+    "severity": "low",
+    "url": "https://netcore.example/en/about/",
+    "detail": "112 chars (max 60)",
+    "fixable": true,
+    "key": "title_too_long|https://netcore.example/en/about/"
+   },
+   {
+    "code": "meta_description_length",
+    "severity": "low",
+    "url": "https://netcore.example/en/about/",
+    "detail": "9 chars (want 70-160)",
+    "fixable": true,
+    "key": "meta_description_length|https://netcore.example/en/about/"
+   },
+   {
+    "code": "h1_multiple",
+    "severity": "low",
+    "url": "https://netcore.example/en/about/",
+    "detail": "2 <h1> tags",
+    "fixable": false,
+    "key": "h1_multiple|https://netcore.example/en/about/"
+   },
+   {
+    "code": "noindex_in_sitemap",
+    "severity": "high",
+    "url": "https://netcore.example/en/contact/",
+    "detail": "robots meta 'noindex, nofollow' but the page is in the sitemap",
+    "fixable": false,
+    "key": "noindex_in_sitemap|https://netcore.example/en/contact/"
+   },
+   {
+    "code": "title_too_short",
+    "severity": "low",
+    "url": "https://netcore.example/en/contact/",
+    "detail": "23 chars (min 30)",
+    "fixable": true,
+    "key": "title_too_short|https://netcore.example/en/contact/"
+   },
+   {
+    "code": "hreflang_not_reciprocal",
+    "severity": "medium",
+    "url": "https://netcore.example/es/",
+    "detail": "https://netcore.example/en/ lists this page as 'es', but it doesn't link back",
+    "fixable": false,
+    "key": "hreflang_not_reciprocal|https://netcore.example/es/"
+   },
+   {
+    "code": "hreflang_no_x_default",
+    "severity": "low",
+    "url": "https://netcore.example/es/",
+    "detail": "hreflang set without x-default",
+    "fixable": false,
+    "key": "hreflang_no_x_default|https://netcore.example/es/"
+   },
+   {
+    "code": "broken_internal_link",
+    "severity": "high",
+    "url": "https://netcore.example/en/about/",
+    "detail": "links to https://netcore.example/en/old-case-studies/ (HTTP 404)",
+    "fixable": false,
+    "key": "broken_internal_link|https://netcore.example/en/about/"
+   },
+   {
+    "code": "broken_internal_link",
+    "severity": "high",
+    "url": "https://netcore.example/es/",
+    "detail": "links to https://netcore.example/es/productos/ (HTTP 404)",
+    "fixable": false,
+    "key": "broken_internal_link|https://netcore.example/es/"
+   },
+   {
+    "code": "llms_txt_missing",
+    "severity": "info",
+    "url": "https://netcore.example/",
+    "detail": "no /llms.txt (optional; helps AI assistants summarize the site)",
+    "fixable": false,
+    "key": "llms_txt_missing|https://netcore.example/"
+   }
+  ]
+ },
+ "after_all_approved": {
+  "site": "https://netcore.example/",
+  "at": "2026-12-03T00:25:09+00:00",
+  "pages": 6,
+  "score": 68,
+  "issues": [
+   {
+    "code": "img_alt_missing",
+    "severity": "low",
+    "url": "https://netcore.example/en/products/router-x200/",
+    "detail": "2 images without alt text",
+    "fixable": false,
+    "key": "img_alt_missing|https://netcore.example/en/products/router-x200/"
+   },
+   {
+    "code": "h1_multiple",
+    "severity": "low",
+    "url": "https://netcore.example/en/about/",
+    "detail": "2 <h1> tags",
+    "fixable": false,
+    "key": "h1_multiple|https://netcore.example/en/about/"
+   },
+   {
+    "code": "noindex_in_sitemap",
+    "severity": "high",
+    "url": "https://netcore.example/en/contact/",
+    "detail": "robots meta 'noindex, nofollow' but the page is in the sitemap",
+    "fixable": false,
+    "key": "noindex_in_sitemap|https://netcore.example/en/contact/"
+   },
+   {
+    "code": "title_too_short",
+    "severity": "low",
+    "url": "https://netcore.example/en/contact/",
+    "detail": "23 chars (min 30)",
+    "fixable": true,
+    "key": "title_too_short|https://netcore.example/en/contact/"
+   },
+   {
+    "code": "hreflang_not_reciprocal",
+    "severity": "medium",
+    "url": "https://netcore.example/es/",
+    "detail": "https://netcore.example/en/ lists this page as 'es', but it doesn't link back",
+    "fixable": false,
+    "key": "hreflang_not_reciprocal|https://netcore.example/es/"
+   },
+   {
+    "code": "hreflang_no_x_default",
+    "severity": "low",
+    "url": "https://netcore.example/es/",
+    "detail": "hreflang set without x-default",
+    "fixable": false,
+    "key": "hreflang_no_x_default|https://netcore.example/es/"
+   },
+   {
+    "code": "broken_internal_link",
+    "severity": "high",
+    "url": "https://netcore.example/en/about/",
+    "detail": "links to https://netcore.example/en/old-case-studies/ (HTTP 404)",
+    "fixable": false,
+    "key": "broken_internal_link|https://netcore.example/en/about/"
+   },
+   {
+    "code": "broken_internal_link",
+    "severity": "high",
+    "url": "https://netcore.example/es/",
+    "detail": "links to https://netcore.example/es/productos/ (HTTP 404)",
+    "fixable": false,
+    "key": "broken_internal_link|https://netcore.example/es/"
+   },
+   {
+    "code": "llms_txt_missing",
+    "severity": "info",
+    "url": "https://netcore.example/",
+    "detail": "no /llms.txt (optional; helps AI assistants summarize the site)",
+    "fixable": false,
+    "key": "llms_txt_missing|https://netcore.example/"
+   }
+  ]
+ },
+ "proposals": [
+  {
+   "id": "fix-ec5eb1cb",
+   "url": "https://netcore.example/en/products/router-x200/",
+   "field": "meta_description",
+   "current": null,
+   "proposed": "The X200 is a dual-WAN business router with 8 Gigabit ports, built-in VPN for up to 50 tunnels and a 3-year warranty. SKU: NC-X200-EU Price: €649.00 (excl.",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-e7500de9",
+   "url": "https://netcore.example/en/products/router-x200/",
+   "field": "product_jsonld",
+   "current": null,
+   "proposed": "{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"Router X200\", \"offers\": {\"@type\": \"Offer\", \"url\": \"https://netcore.example/en/products/router-x200/\", \"price\": \"649.00\", \"priceCurrency\": \"EUR\", \"availability\": \"https://schema.org/InStock\"}, \"sku\": \"NC-X200-EU\"}",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-3a94c7ef",
+   "url": "https://netcore.example/en/products/router-x200/",
+   "field": "title",
+   "current": "Router X200",
+   "proposed": "Router X200 – The X200 is a dual-WAN | NetCore Systems",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-232fb4c7",
+   "url": "https://netcore.example/en/products/switch-s48/",
+   "field": "product_jsonld",
+   "current": "invalid JSON-LD: Illegal trailing comma before end of object at char 116",
+   "proposed": "{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"Switch S48\", \"offers\": {\"@type\": \"Offer\", \"url\": \"https://netcore.example/en/products/switch-s48/\", \"price\": \"1290.00\", \"priceCurrency\": \"EUR\", \"availability\": \"https://schema.org/OutOfStock\"}, \"sku\": \"NC-S48-POE\"}",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-7267537d",
+   "url": "https://netcore.example/en/about/",
+   "field": "meta_description",
+   "current": "About us.",
+   "proposed": "Founded in 2011 in Barcelona, NetCore Systems has deployed networks for more than 400 companies. Case studies Contact",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-170fbce1",
+   "url": "https://netcore.example/en/about/",
+   "field": "title",
+   "current": "About NetCore Systems – Our story, our team, our values and why European businesses trust us with their networks",
+   "proposed": "About us – Founded in 2011 in Barcelona | NetCore Systems",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [],
+   "status": "pending",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  },
+  {
+   "id": "fix-002766f0",
+   "url": "https://netcore.example/en/contact/",
+   "field": "title",
+   "current": "Contact NetCore Systems",
+   "proposed": "Contact us – Email sales@netcore.example | NetCore Systems",
+   "rationale": "offline rule-based suggestion",
+   "validation_errors": [
+    "contains an email address or phone number"
+   ],
+   "status": "blocked",
+   "created_at": "2026-12-03T00:25:09+00:00",
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "published_at": null
+  }
+ ],
+ "publish": {
+  "dry_run": false,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://netcore.example/wp-json/wp/v2/product/13",
+    "body": {
+     "meta": {
+      "_yoast_wpseo_metadesc": "The X200 is a dual-WAN business router with 8 Gigabit ports, built-in VPN for up to 50 tunnels and a 3-year warranty. SKU: NC-X200-EU Price: €649.00 (excl.",
+      "_seo_ops_jsonld": "{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"Router X200\", \"offers\": {\"@type\": \"Offer\", \"url\": \"https://netcore.example/en/products/router-x200/\", \"price\": \"649.00\", \"priceCurrency\": \"EUR\", \"availability\": \"https://schema.org/InStock\"}, \"sku\": \"NC-X200-EU\"}",
+      "_yoast_wpseo_title": "Router X200 – The X200 is a dual-WAN | NetCore Systems"
+     }
+    },
+    "proposal_ids": [
+     "fix-ec5eb1cb",
+     "fix-e7500de9",
+     "fix-3a94c7ef"
+    ]
+   },
+   {
+    "method": "POST",
+    "url": "https://netcore.example/wp-json/wp/v2/product/14",
+    "body": {
+     "meta": {
+      "_seo_ops_jsonld": "{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"Switch S48\", \"offers\": {\"@type\": \"Offer\", \"url\": \"https://netcore.example/en/products/switch-s48/\", \"price\": \"1290.00\", \"priceCurrency\": \"EUR\", \"availability\": \"https://schema.org/OutOfStock\"}, \"sku\": \"NC-S48-POE\"}"
+     }
+    },
+    "proposal_ids": [
+     "fix-232fb4c7"
+    ]
+   },
+   {
+    "method": "POST",
+    "url": "https://netcore.example/wp-json/wp/v2/pages/10",
+    "body": {
+     "meta": {
+      "_yoast_wpseo_metadesc": "Founded in 2011 in Barcelona, NetCore Systems has deployed networks for more than 400 companies. Case studies Contact",
+      "_yoast_wpseo_title": "About us – Founded in 2011 in Barcelona | NetCore Systems"
+     }
+    },
+    "proposal_ids": [
+     "fix-7267537d",
+     "fix-170fbce1"
+    ]
+   }
+  ],
+  "problems": [],
+  "results": [
+   {
+    "url": "https://netcore.example/wp-json/wp/v2/product/13",
+    "ok": true,
+    "proposal_ids": [
+     "fix-ec5eb1cb",
+     "fix-e7500de9",
+     "fix-3a94c7ef"
+    ]
+   },
+   {
+    "url": "https://netcore.example/wp-json/wp/v2/product/14",
+    "ok": true,
+    "proposal_ids": [
+     "fix-232fb4c7"
+    ]
+   },
+   {
+    "url": "https://netcore.example/wp-json/wp/v2/pages/10",
+    "ok": true,
+    "proposal_ids": [
+     "fix-7267537d",
+     "fix-170fbce1"
+    ]
+   }
+  ]
+ },
+ "field_for_issue": {
+  "title_missing": "title",
+  "title_too_long": "title",
+  "title_too_short": "title",
+  "meta_description_missing": "meta_description",
+  "meta_description_length": "meta_description",
+  "product_schema": "product_jsonld",
+  "jsonld_invalid": "product_jsonld"
+ },
+ "pages": {
+  "https://netcore.example/en/": {
+   "url": "https://netcore.example/en/",
+   "status": 200,
+   "lang": "en",
+   "title": "NetCore Systems | Enterprise Networking Hardware",
+   "meta_description": "Routers, switches and managed Wi-Fi for mid-size businesses across Europe. Configured, shipped and supported from Barcelona.",
+   "robots": null,
+   "canonical": "https://netcore.example/en/",
+   "h1": [
+    "Enterprise networking, without the enterprise headaches"
+   ],
+   "hreflang": {
+    "en": "https://netcore.example/en/",
+    "es": "https://netcore.example/es/",
+    "x-default": "https://netcore.example/en/"
+   },
+   "jsonld": [
+    {
+     "@context": "https://schema.org",
+     "@type": "Organization",
+     "name": "NetCore Systems",
+     "url": "https://netcore.example/en/"
+    }
+   ],
+   "jsonld_errors": [],
+   "images_without_alt": 0
+  },
+  "https://netcore.example/es/": {
+   "url": "https://netcore.example/es/",
+   "status": 200,
+   "lang": "es",
+   "title": "NetCore Systems | Hardware de redes empresariales",
+   "meta_description": "Routers, switches y Wi-Fi gestionado para empresas medianas en Europa. Configurado, enviado y soportado desde Barcelona.",
+   "robots": null,
+   "canonical": "https://netcore.example/es/",
+   "h1": [
+    "Redes empresariales sin complicaciones"
+   ],
+   "hreflang": {
+    "es": "https://netcore.example/es/"
+   },
+   "jsonld": [],
+   "jsonld_errors": [],
+   "images_without_alt": 0
+  },
+  "https://netcore.example/en/products/router-x200/": {
+   "url": "https://netcore.example/en/products/router-x200/",
+   "status": 200,
+   "lang": "en",
+   "title": "Router X200",
+   "meta_description": null,
+   "robots": null,
+   "canonical": "https://netcore.example/en/products/router-x200/",
+   "h1": [
+    "Router X200"
+   ],
+   "hreflang": {},
+   "jsonld": [],
+   "jsonld_errors": [],
+   "images_without_alt": 2
+  },
+  "https://netcore.example/en/products/switch-s48/": {
+   "url": "https://netcore.example/en/products/switch-s48/",
+   "status": 200,
+   "lang": "en",
+   "title": "Switch S48 – 48-port managed PoE+ switch | NetCore Systems",
+   "meta_description": "48-port managed Layer 2+ switch with PoE+ on every port, 4 SFP+ uplinks and cloud management. Built for offices and warehouses.",
+   "robots": null,
+   "canonical": "https://netcore.example/en/products/switch-s48/",
+   "h1": [
+    "Switch S48"
+   ],
+   "hreflang": {},
+   "jsonld": [],
+   "jsonld_errors": [
+    "invalid JSON-LD: Illegal trailing comma before end of object at char 116"
+   ],
+   "images_without_alt": 0
+  },
+  "https://netcore.example/en/about/": {
+   "url": "https://netcore.example/en/about/",
+   "status": 200,
+   "lang": "en",
+   "title": "About NetCore Systems – Our story, our team, our values and why European businesses trust us with their networks",
+   "meta_description": "About us.",
+   "robots": null,
+   "canonical": "https://netcore.example/en/about/",
+   "h1": [
+    "About us",
+    "Our team"
+   ],
+   "hreflang": {},
+   "jsonld": [],
+   "jsonld_errors": [],
+   "images_without_alt": 0
+  },
+  "https://netcore.example/en/contact/": {
+   "url": "https://netcore.example/en/contact/",
+   "status": 200,
+   "lang": "en",
+   "title": "Contact NetCore Systems",
+   "meta_description": "Talk to a NetCore network engineer about your project. We answer within one business day.",
+   "robots": "noindex, nofollow",
+   "canonical": "https://netcore.example/en/contact/",
+   "h1": [
+    "Contact us"
+   ],
+   "hreflang": {},
+   "jsonld": [],
+   "jsonld_errors": [],
+   "images_without_alt": 0
+  }
+ }
+}

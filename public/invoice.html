@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice extraction checks demo · Iñaki Manosalvas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Iñaki Manosalvas · AI demos</a>
+  <nav>
+    <a href="kb.html">KB gap loop</a>
+    <a href="seo.html">SEO ops agent</a>
+    <a class="on" href="invoice.html">Invoice checks</a>
+    <a href="mcp.html">Legacy SOAP → MCP</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>Invoice extraction with checks</h1>
+  <p class="lead">The model extracts each invoice into a strict schema (forced tool use). Then deterministic checks decide whether the result can go straight to the ERP: schema, line math, subtotal and total, dates, and grounding (the invoice number and the total must actually appear in the document). Anything that fails goes to a review queue instead of being trusted.</p>
+  <p class="note">The JSON on the right is a correct extraction from the project's gold set. Edit it, or use the buttons to simulate typical model mistakes, and the same checks as the Python project run in your browser. No model calls. <a href="https://github.com/Xperiment626/invoice-extractor">Code on GitHub</a></p>
+
+  <div class="row" style="margin-bottom:12px">
+    <label for="pick">Invoice</label>
+    <select id="pick"></select>
+    <span id="caseNote" class="muted"></span>
+  </div>
+
+  <div class="grid two">
+    <div>
+      <h3>Document text</h3>
+      <pre id="doc" style="min-height:420px"></pre>
+    </div>
+    <div>
+      <h3>Model output</h3>
+      <textarea id="json" rows="22" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="run">Run checks</button>
+        <button id="reset">Reset</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="muted">Simulate a mistake:</span>
+        <button class="small" data-m="total">Wrong total</button>
+        <button class="small" data-m="line">Line math</button>
+        <button class="small" data-m="number">Invented invoice #</button>
+        <button class="small" data-m="date">Bad date format</button>
+        <button class="small" data-m="due">Due before issue</button>
+        <button class="small" data-m="extra">Extra field</button>
+      </div>
+      <div id="result" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <h2>Why it's built this way</h2>
+  <div class="panel">
+    <ul style="margin:0;padding-left:18px">
+      <li>The schema is derived from a Pydantic model and passed as the only tool, so the output is always structured.</li>
+      <li>When a check fails, the errors go back to the model once as a <code>tool_result</code> with <code>is_error</code>, so it can correct itself. If it still fails, the invoice goes to review.</li>
+      <li>The long system prompt and schema are cached, and bulk runs use the Message Batches API.</li>
+      <li>An eval script scores field accuracy and review decisions against a labeled set, and CI runs everything with an offline fake client.</li>
+    </ul>
+  </div>
+
+  <footer>Iñaki Manosalvas · <a href="https://github.com/Xperiment626">github.com/Xperiment626</a></footer>
+</main>
+
+<script type="module">
+import { checkAll } from "./assets/invoice-checks.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const invoices = await (await fetch("data/invoices.json")).json();
+let cur;
+
+function load(i) {
+  cur = invoices[i];
+  $("doc").textContent = cur.text;
+  $("json").value = JSON.stringify(cur.expected, null, 2);
+  $("caseNote").textContent = cur.expect_needs_review ? `This document is a review case on purpose${cur.note ? ": " + cur.note : ""}.` : "";
+  run();
+}
+
+function run() {
+  let inv;
+  try { inv = JSON.parse($("json").value); }
+  catch (e) { $("result").innerHTML = `<div class="panel"><p class="err"><b>Not valid JSON</b>: ${esc(e.message)}</p></div>`; return; }
+  let out;
+  try { out = checkAll(inv, cur.text); }
+  catch (e) { out = { stage: "schema", issues: ["[schema] " + e.message] }; }
+  $("result").innerHTML = out.issues.length
+    ? `<div class="panel"><p class="err"><b>Sent to review</b> (${out.stage === "schema" ? "schema failed" : out.issues.length + " check(s) failed"})</p><ul>${out.issues.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+    : `<div class="panel"><p class="ok"><b>All checks passed.</b> Ready for the ERP.</p></div>`;
+}
+
+const mutate = {
+  total: (v) => { v.total = Math.round((v.total + 10) * 100) / 100; },
+  line: (v) => { if (v.line_items[0]) v.line_items[0].amount = Math.round((v.line_items[0].amount + 5) * 100) / 100; },
+  number: (v) => { v.invoice_number = "INV-99999"; },
+  date: (v) => { const [y, m, d] = v.issue_date.split("-"); v.issue_date = `${m}/${d}/${y}`; },
+  due: (v) => { v.due_date = "2020-01-01"; },
+  extra: (v) => { v.payment_link = "https://example.com/pay"; },
+};
+document.querySelectorAll("button[data-m]").forEach((b) => b.onclick = () => {
+  const v = JSON.parse($("json").value);
+  mutate[b.dataset.m](v);
+  $("json").value = JSON.stringify(v, null, 2);
+  run();
+});
+
+$("pick").innerHTML = invoices.map((x, i) => `<option value="${i}">${esc(x.id)}</option>`).join("");
+$("pick").onchange = (e) => load(Number(e.target.value));
+$("run").onclick = run;
+$("reset").onclick = () => load(Number($("pick").value));
+load(0);
+</script>
+</body>
+</html>

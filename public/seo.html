@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO ops agent demo · Iñaki Manosalvas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Iñaki Manosalvas · AI demos</a>
+  <nav>
+    <a href="kb.html">KB gap loop</a>
+    <a class="on" href="seo.html">SEO ops agent</a>
+    <a href="invoice.html">Invoice checks</a>
+    <a href="mcp.html">Legacy SOAP → MCP</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>SEO ops agent for WordPress</h1>
+  <p class="lead">The agent crawls a site, runs a technical SEO audit, proposes fixes for the issues it can fix safely, and publishes only the changes a person approves, through the WordPress REST API. Fixes that fail validation (for example a title that would expose an email address) are blocked and can only be rejected.</p>
+  <p class="note">Data recorded from a real run of the agent against its sample site (a fictional networking-hardware store, bilingual EN/ES). Approving fixes here recomputes the score with the agent's own formula and shows the exact REST requests it would send. Nothing is sent. <a href="https://github.com/Xperiment626/seo-ops-agent">Code on GitHub</a></p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Proposed fixes</h2>
+  <div class="row">
+    <label for="reviewer">Reviewer</label>
+    <input type="text" id="reviewer" placeholder="Your name">
+    <button id="all">Approve all valid fixes</button>
+    <button id="none">Reset</button>
+  </div>
+  <div id="proposals" class="grid" style="margin-top:12px"></div>
+
+  <h2>What would be published</h2>
+  <div id="requests"></div>
+
+  <h2>Audit issues</h2>
+  <div class="panel"><table id="issues"></table></div>
+
+  <footer>Iñaki Manosalvas · <a href="https://github.com/Xperiment626">github.com/Xperiment626</a></footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const W = { high: 10, medium: 4, low: 1, info: 0 };
+const META_KEY = { meta_description: "_yoast_wpseo_metadesc", title: "_yoast_wpseo_title", product_jsonld: "_seo_ops_jsonld" };
+// Python's round() rounds half to even; match it so the score equals the CLI's.
+const pyRound = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2 === 1) ? f + 1 : f; };
+const score = (issues, pages) => Math.max(0, pyRound(100 - issues.reduce((s, i) => s + W[i.severity], 0) * 5 / Math.max(pages, 1)));
+const short = (u) => u.replace("https://netcore.example", "");
+
+let D, state = {};
+
+function approvedProposals() { return D.proposals.filter((p) => state[p.id]?.decision === "approve"); }
+
+function remainingIssues() {
+  const fixed = new Set(approvedProposals().map((p) => p.url + "|" + p.field));
+  return D.before.issues.filter((i) => !(D.field_for_issue[i.code] && fixed.has(i.url + "|" + D.field_for_issue[i.code])));
+}
+
+function render() {
+  const rem = remainingIssues();
+  const s = score(rem, D.before.pages);
+  const up = s > D.before.score;
+  $("kpis").innerHTML = `
+    <div class="kpi"><div class="v">${D.before.pages}</div><div class="k">Pages crawled</div></div>
+    <div class="kpi"><div class="v">${D.before.score}</div><div class="k">Score before</div></div>
+    <div class="kpi"><div class="v ${up ? "up" : ""}">${s}</div><div class="k">Score with approved fixes</div></div>
+    <div class="kpi"><div class="v ${up ? "up" : ""}">${rem.length === D.before.issues.length ? rem.length : D.before.issues.length + " → " + rem.length}</div><div class="k">Open issues</div></div>`;
+
+  $("proposals").innerHTML = D.proposals.map((p) => {
+    const st = state[p.id]?.decision;
+    const blocked = p.validation_errors.length > 0;
+    const tag = st === "approve" ? `<span class="tag">approved by ${esc(state[p.id].by)}</span>` : st === "reject" ? `<span class="tag bad">rejected</span>` : blocked ? `<span class="tag warn">blocked</span>` : `<span class="tag gray">pending</span>`;
+    return `<div class="panel">
+      <div class="row"><h3 style="margin:0">${esc(p.field.replace("_", " "))}</h3><span class="muted">${esc(short(p.url))}</span>${tag}<span class="spacer"></span>
+        ${!blocked && st !== "approve" ? `<button class="small" data-a="approve" data-id="${p.id}">Approve</button>` : ""}
+        ${st !== "reject" ? `<button class="small" data-a="reject" data-id="${p.id}">Reject</button>` : ""}
+      </div>
+      <div class="grid two">
+        <div><div class="muted">Current</div><pre>${p.current == null ? '<span class="muted">(missing)</span>' : esc(p.current)}</pre></div>
+        <div><div class="muted">Proposed</div><pre>${esc(p.proposed)}</pre></div>
+      </div>
+      ${blocked ? `<p class="err">Validation: ${p.validation_errors.map(esc).join("; ")}</p>` : ""}
+    </div>`;
+  }).join("");
+
+  const reqs = [];
+  for (const r of D.publish.requests) {
+    const ok = approvedProposals().filter((p) => r.proposal_ids.includes(p.id));
+    if (!ok.length) continue;
+    const meta = {};
+    for (const p of ok) meta[META_KEY[p.field]] = r.body.meta[META_KEY[p.field]];
+    reqs.push({ method: r.method, url: r.url, body: { meta }, proposal_ids: ok.map((p) => p.id) });
+  }
+  $("requests").innerHTML = reqs.length
+    ? reqs.map((r) => `<div class="msg"><div class="hd">${r.method} ${esc(r.url)} <span class="spacer"></span>${r.proposal_ids.join(", ")}</div><pre>${esc(JSON.stringify(r.body, null, 2))}</pre></div>`).join("")
+    : `<p class="muted">Approve at least one fix to see the REST requests. Authentication uses a WordPress application password; a small mu-plugin exposes the SEO meta fields and prints the JSON-LD.</p>`;
+
+  const fixedKeys = new Set(rem.map((i) => i.key));
+  $("issues").innerHTML = `<tr><th>Severity</th><th>Issue</th><th>Page</th><th>Detail</th><th>Status</th></tr>` +
+    D.before.issues.map((i) => {
+      const done = !fixedKeys.has(i.key);
+      const sev = i.severity === "high" ? "bad" : i.severity === "medium" ? "warn" : "gray";
+      return `<tr><td><span class="tag ${sev}">${i.severity}</span></td><td>${esc(i.code.replaceAll("_", " "))}</td><td class="muted">${esc(short(i.url))}</td><td>${esc(i.detail)}</td><td>${done ? '<span class="ok">fixed</span>' : i.fixable ? '<span class="muted">fixable</span>' : '<span class="muted">needs a person</span>'}</td></tr>`;
+    }).join("");
+}
+
+function reviewer() {
+  const n = $("reviewer").value.trim();
+  if (!n) { $("reviewer").focus(); $("reviewer").placeholder = "Type a name first"; }
+  return n;
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const by = reviewer();
+  if (!by) return;
+  state[b.dataset.id] = { decision: b.dataset.a, by };
+  render();
+});
+$("all").onclick = () => {
+  const by = reviewer();
+  if (!by) return;
+  for (const p of D.proposals) if (!p.validation_errors.length) state[p.id] = { decision: "approve", by };
+  render();
+};
+$("none").onclick = () => { state = {}; render(); };
+
+fetch("data/seo.json").then((r) => r.json()).then((d) => { D = d; render(); });
+</script>
+</body>
+</html>

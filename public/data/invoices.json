@@ -1,0 +1,318 @@
+[
+ {
+  "id": "inv01_acme_us",
+  "text": "ACME OFFICE SUPPLY\n1200 Market St, Suite 4, Austin, TX 78701\nPhone (512) 555-0144\n\nINVOICE\n\nInvoice #: A-10023                 Date: 11/03/2026\nBill To: SmartStrads LLC           Due Date: 12/03/2026\nTerms: Net 30\n\nQTY   DESCRIPTION                     UNIT PRICE     AMOUNT\n10    Copy paper, letter, 10-ream box     42.50      425.00\n2     Toner cartridge HP 58A              89.99      179.98\n\n                                    SUBTOTAL        604.98\n                                    SALES TAX 8.25%  49.91\n                                    TOTAL (USD)     654.89\n\nThank you for your business!\n",
+  "expected": {
+   "vendor_name": "Acme Office Supply",
+   "vendor_tax_id": null,
+   "invoice_number": "A-10023",
+   "issue_date": "2026-11-03",
+   "due_date": "2026-12-03",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Copy paper, letter, 10-ream box",
+     "quantity": 10,
+     "unit_price": 42.5,
+     "amount": 425.0
+    },
+    {
+     "description": "Toner cartridge HP 58A",
+     "quantity": 2,
+     "unit_price": 89.99,
+     "amount": 179.98
+    }
+   ],
+   "subtotal": 604.98,
+   "tax": 49.91,
+   "total": 654.89
+  },
+  "expect_needs_review": false,
+  "note": null
+ },
+ {
+  "id": "inv02_andina_ec",
+  "text": "DISTRIBUIDORA ANDINA S.A.\nRUC: 1792345678001\nAv. Amazonas N34-120, Quito - Ecuador\n\nFACTURA\nNo. 001-002-000004571\nFecha de emisión: 15/10/2026\nCliente: Iñaki Manosalvas   C.I.: 1712345678\n\nCant.  Descripción                      P. Unit.    Total\n1      Servicio de mantenimiento        250.00      250.00\n3      Repuesto filtro de aire           18.40       55.20\n\n                         SUBTOTAL 15%:  305.20\n                         IVA 15%:        45.78\n                         VALOR TOTAL:   350.98\nForma de pago: Transferencia (USD)\n",
+  "expected": {
+   "vendor_name": "Distribuidora Andina S.A.",
+   "vendor_tax_id": "1792345678001",
+   "invoice_number": "001-002-000004571",
+   "issue_date": "2026-10-15",
+   "due_date": null,
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Servicio de mantenimiento",
+     "quantity": 1,
+     "unit_price": 250.0,
+     "amount": 250.0
+    },
+    {
+     "description": "Repuesto filtro de aire",
+     "quantity": 3,
+     "unit_price": 18.4,
+     "amount": 55.2
+    }
+   ],
+   "subtotal": 305.2,
+   "tax": 45.78,
+   "total": 350.98
+  },
+  "expect_needs_review": false,
+  "note": "DD/MM/YYYY date; Ecuador uses USD."
+ },
+ {
+  "id": "inv03_mueller_de",
+  "text": "Müller Software GmbH · Hauptstraße 12 · 10115 Berlin\nUSt-IdNr.: DE123456789\n\nRECHNUNG\n\nRechnungsnummer: 2026-0789\nRechnungsdatum: 02.09.2026\nFällig am: 02.10.2026\n\nPos.  Bezeichnung              Menge   Einzelpreis    Gesamt\n1     Lizenz \"Pro\" (jährlich)  5       120,00 €       600,00 €\n2     Premium-Support          1       150,00 €       150,00 €\n\nNettobetrag                                           750,00 €\nzzgl. 19 % MwSt.                                      142,50 €\nRechnungsbetrag                                       892,50 €\n",
+  "expected": {
+   "vendor_name": "Müller Software GmbH",
+   "vendor_tax_id": "DE123456789",
+   "invoice_number": "2026-0789",
+   "issue_date": "2026-09-02",
+   "due_date": "2026-10-02",
+   "currency": "EUR",
+   "line_items": [
+    {
+     "description": "Lizenz \"Pro\" (jährlich)",
+     "quantity": 5,
+     "unit_price": 120.0,
+     "amount": 600.0
+    },
+    {
+     "description": "Premium-Support",
+     "quantity": 1,
+     "unit_price": 150.0,
+     "amount": 150.0
+    }
+   ],
+   "subtotal": 750.0,
+   "tax": 142.5,
+   "total": 892.5
+  },
+  "expect_needs_review": false,
+  "note": "German format: DD.MM.YYYY dates and decimal commas."
+ },
+ {
+  "id": "inv04_freelancer",
+  "text": "Laura Gómez – Brand & Logo Design\nlaura@lgomez.design\n\nInvoice INV-2026-014\nIssued: 2026-11-20\nPayment: due on receipt\n\nLogo design package (3 concepts, 2 revision rounds, final files) ...... $800.00\n\nTotal due: $800.00 USD\nNot subject to sales tax.\n",
+  "expected": {
+   "vendor_name": "Laura Gómez",
+   "vendor_tax_id": null,
+   "invoice_number": "INV-2026-014",
+   "issue_date": "2026-11-20",
+   "due_date": null,
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Logo design package (3 concepts, 2 revision rounds, final files)",
+     "quantity": 1,
+     "unit_price": 800.0,
+     "amount": 800.0
+    }
+   ],
+   "subtotal": 800.0,
+   "tax": 0.0,
+   "total": 800.0
+  },
+  "expect_needs_review": false,
+  "note": null
+ },
+ {
+  "id": "inv05_cloudnest",
+  "text": "CloudNest Hosting, Inc.\nInvoice CN-55812\nInvoice date: Nov 1, 2026\nDue date: Nov 15, 2026\n\nItem                         Qty    Unit      Amount\nPro plan (annual)            1      480.00    480.00\nExtra storage (50 GB)        4      12.00      48.00\nDiscount PROMO10 (10%)       1     -52.80     -52.80\n\nSubtotal                                     475.20\nTax                                            0.00\nTotal due (USD)                              475.20\n",
+  "expected": {
+   "vendor_name": "CloudNest Hosting, Inc.",
+   "vendor_tax_id": null,
+   "invoice_number": "CN-55812",
+   "issue_date": "2026-11-01",
+   "due_date": "2026-11-15",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Pro plan (annual)",
+     "quantity": 1,
+     "unit_price": 480.0,
+     "amount": 480.0
+    },
+    {
+     "description": "Extra storage (50 GB)",
+     "quantity": 4,
+     "unit_price": 12.0,
+     "amount": 48.0
+    },
+    {
+     "description": "Discount PROMO10 (10%)",
+     "quantity": 1,
+     "unit_price": -52.8,
+     "amount": -52.8
+    }
+   ],
+   "subtotal": 475.2,
+   "tax": 0.0,
+   "total": 475.2
+  },
+  "expect_needs_review": false,
+  "note": null
+ },
+ {
+  "id": "inv06_brightline_uk",
+  "text": "Brightline Consulting Ltd\n22 Old Street, London EC1V 9HL\nVAT Reg No: GB 987 6543 21\n\nINVOICE\nInvoice no: BL/2026/331\nInvoice date: 30 September 2026\nPayment due: 30 October 2026\n\nDescription                          Days/Qty   Rate        Amount\nStrategy workshop (day rate)         2          £950.00     £1,900.00\nTravel expenses                      1          £135.40       £135.40\n\nSubtotal                                                  £2,035.40\nVAT @ 20%                                                   £407.08\nTotal                                                     £2,442.48\n",
+  "expected": {
+   "vendor_name": "Brightline Consulting Ltd",
+   "vendor_tax_id": "GB987654321",
+   "invoice_number": "BL/2026/331",
+   "issue_date": "2026-09-30",
+   "due_date": "2026-10-30",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Strategy workshop (day rate)",
+     "quantity": 2,
+     "unit_price": 950.0,
+     "amount": 1900.0
+    },
+    {
+     "description": "Travel expenses",
+     "quantity": 1,
+     "unit_price": 135.4,
+     "amount": 135.4
+    }
+   ],
+   "subtotal": 2035.4,
+   "tax": 407.08,
+   "total": 2442.48
+  },
+  "expect_needs_review": false,
+  "note": null
+ },
+ {
+  "id": "inv07_tecnosur_ocr",
+  "text": "TECNOSUR CIA. LTDA.         R.U.C. 0991234567001\nGuayaqu1l - Ecuad0r     FACTURA   001-001-000128833\nFecha: 03/11/2026     Cl1ente: SMARTSTRADS\n-------------------------------------------------\nCANT DESCRIPCION                 P.UNIT     V.TOTAL\n2    Laptop Lenovo ThinkPad E14  645,00    1.290,00\n2    Mouse inalambrico           12,50        25,00\n-------------------------------------------------\nSUBTOTAL                                  1.315,00\nIVA 15%                                     197,25\nT0TAL USD                                 1.512,25\n",
+  "expected": {
+   "vendor_name": "Tecnosur Cia. Ltda.",
+   "vendor_tax_id": "0991234567001",
+   "invoice_number": "001-001-000128833",
+   "issue_date": "2026-11-03",
+   "due_date": null,
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Laptop Lenovo ThinkPad E14",
+     "quantity": 2,
+     "unit_price": 645.0,
+     "amount": 1290.0
+    },
+    {
+     "description": "Mouse inalambrico",
+     "quantity": 2,
+     "unit_price": 12.5,
+     "amount": 25.0
+    }
+   ],
+   "subtotal": 1315.0,
+   "tax": 197.25,
+   "total": 1512.25
+  },
+  "expect_needs_review": false,
+  "note": "OCR noise (1/l, 0/O) and decimal commas with thousand dots."
+ },
+ {
+  "id": "inv08_papeleria_mx",
+  "text": "PAPELERÍA EL SOL, S.A. DE C.V.\nRFC: PES010203AB1\nFolio: F-9921          Fecha: 2026-10-08\nMoneda: MXN (pesos mexicanos)\n\nCantidad  Concepto                   Precio unitario   Importe\n20        Cuaderno profesional 100h        35.00        700.00\n5         Plumas gel (caja c/12)           89.00        445.00\n\nSubtotal                                             1,145.00\nIVA 16%                                                183.20\nTotal                                                1,328.20\n",
+  "expected": {
+   "vendor_name": "Papelería El Sol, S.A. de C.V.",
+   "vendor_tax_id": "PES010203AB1",
+   "invoice_number": "F-9921",
+   "issue_date": "2026-10-08",
+   "due_date": null,
+   "currency": "MXN",
+   "line_items": [
+    {
+     "description": "Cuaderno profesional 100h",
+     "quantity": 20,
+     "unit_price": 35.0,
+     "amount": 700.0
+    },
+    {
+     "description": "Plumas gel (caja c/12)",
+     "quantity": 5,
+     "unit_price": 89.0,
+     "amount": 445.0
+    }
+   ],
+   "subtotal": 1145.0,
+   "tax": 183.2,
+   "total": 1328.2
+  },
+  "expect_needs_review": false,
+  "note": null
+ },
+ {
+  "id": "inv09_quickprint_wrong_total",
+  "text": "QuickPrint Co.\nInvoice QP-7781\nDate: 10/28/2026\n\nBusiness cards (500 pcs)     500 x 0.12      60.00\nFlyers A5 (1000 pcs)        1000 x 0.08      80.00\n\nSubtotal                                   140.00\nTax                                          0.00\nTOTAL                                      150.00\n",
+  "expected": {
+   "vendor_name": "QuickPrint Co.",
+   "vendor_tax_id": null,
+   "invoice_number": "QP-7781",
+   "issue_date": "2026-10-28",
+   "due_date": null,
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Business cards (500 pcs)",
+     "quantity": 500,
+     "unit_price": 0.12,
+     "amount": 60.0
+    },
+    {
+     "description": "Flyers A5 (1000 pcs)",
+     "quantity": 1000,
+     "unit_price": 0.08,
+     "amount": 80.0
+    }
+   ],
+   "subtotal": 140.0,
+   "tax": 0.0,
+   "total": 150.0
+  },
+  "expect_needs_review": true,
+  "note": "Printed total does not match subtotal + tax. Expected: extract what is printed and flag for review."
+ },
+ {
+  "id": "inv10_northwind",
+  "text": "NORTHWIND TRADERS\nOrder date: 09/15/2026          Invoice date: 09/18/2026\nOrder No: SO-88120              Invoice No: NW-30418\nShip to: SmartStrads, Quito     Due: 10/18/2026\n\nProduct             Qty    Price     Line total\nChai                12     18.00     216.00\nChang               6      19.00     114.00\nShipping & handling 1      25.00      25.00\n\nSubtotal                             355.00\nSales tax (6%)                        21.30\nInvoice total (USD)                  376.30\n",
+  "expected": {
+   "vendor_name": "Northwind Traders",
+   "vendor_tax_id": null,
+   "invoice_number": "NW-30418",
+   "issue_date": "2026-09-18",
+   "due_date": "2026-10-18",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Chai",
+     "quantity": 12,
+     "unit_price": 18.0,
+     "amount": 216.0
+    },
+    {
+     "description": "Chang",
+     "quantity": 6,
+     "unit_price": 19.0,
+     "amount": 114.0
+    },
+    {
+     "description": "Shipping & handling",
+     "quantity": 1,
+     "unit_price": 25.0,
+     "amount": 25.0
+    }
+   ],
+   "subtotal": 355.0,
+   "tax": 21.3,
+   "total": 376.3
+  },
+  "expect_needs_review": false,
+  "note": "Two dates and two numbers: must pick invoice date and invoice number, not the order ones."
+ }
+]
